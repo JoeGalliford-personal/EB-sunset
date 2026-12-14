@@ -30,7 +30,7 @@ html{background:var(--ground)}
 body{font-family:var(--sans);color:var(--ink);background:var(--ground);min-height:100dvh;-webkit-text-size-adjust:100%;padding-bottom:max(48px,env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
 body.lock{overflow:hidden}
 .sky{position:absolute;inset:0 0 auto 0;height:640px;background:linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 34%,var(--sky-c) 62%,var(--ground) 100%);z-index:0}
-.bloom{position:absolute;left:50%;top:70px;width:340px;height:260px;margin-left:-170px;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,var(--accent) 0%,transparent 68%);opacity:.55;filter:blur(18px)}
+.bloom{position:absolute;left:50%;top:190px;width:340px;height:260px;margin-left:-170px;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,var(--accent) 0%,transparent 68%);opacity:.55;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px}
 header{padding-top:calc(env(safe-area-inset-top) + 14px);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .greet{font-size:17px;font-style:italic;font-weight:500}
@@ -143,6 +143,8 @@ h2,.h2{font-size:19px;font-weight:600;font-style:italic;display:block}
 .sp .sc span{display:block;font-size:15px;font-style:italic;margin-top:3px}
 .sp .bar{margin-top:14px;height:4px}
 .sp .note{padding:6px 0 0}
+.pg-in #moreList .spot:first-child{border-top:1px solid var(--rule)}
+.more{text-align:center;font-size:18px;font-style:italic;color:var(--ink-dim);padding:26px 0 6px;border-top:1px solid var(--rule)}
 
 footer{margin:22px 4px 0;font-size:13px;color:var(--ink-dim);line-height:1.5;font-style:italic}
 footer a{color:inherit}
@@ -238,7 +240,7 @@ footer a{color:inherit}
     </section>
 
     <button class="glass ourrow" id="ourBtn" aria-haspopup="dialog">
-      <span><span class="h2">Our spots</span><span class="sub">Sunset time and score at all ten places</span></span>
+      <span><span class="h2">Our spots ❤️</span><span class="sub">Sunset time and score at all ten places</span></span>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
@@ -251,16 +253,29 @@ footer a{color:inherit}
   </footer>
 </div>
 
+<div class="page" id="morePage" role="dialog" aria-modal="true" aria-label="More places to watch">
+  <div class="pg-in">
+    <button class="pill" id="moreBack" style="max-width:none">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Back</span>
+    </button>
+    <h3>Where to watch</h3>
+    <p class="sub" id="moreSub"></p>
+    <div id="moreList"></div>
+  </div>
+</div>
+
 <div class="page" id="spotsPage" role="dialog" aria-modal="true" aria-label="Our spots">
   <div class="pg-in">
     <button class="pill" id="spotsBack" style="max-width:none">
       <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Back</span>
     </button>
-    <h3>Our spots</h3>
+    <h3>Our spots ❤️</h3>
     <p class="sub">Sunset time and score at each place. Times are local to each place.</p>
     <div class="pg-days" id="spDays" role="group" aria-label="Day"></div>
     <div id="spList"></div>
+    <p class="more">&amp; many more to come</p>
   </div>
 </div>
 
@@ -298,7 +313,7 @@ const CONFIG = {
     {name:'Corfu', lat:39.6243, lon:19.9217}
   ]
 };
-const PAST_DAYS = 6, FORECAST_DAYS = 3;
+const PAST_DAYS = 6, FORECAST_DAYS = 8; // today plus the next 7 days
 /* ================================================================= */
 const $ = id => document.getElementById(id);
 const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
@@ -457,7 +472,7 @@ function render(){
   const past = dayIdx < todayIdx;
   const tw = twilight(loc.lat, a.t);
   const hr = new Date(now).getUTCHours();
-  $('greet').textContent = (hr<5?'Late night':hr<12?'Morning':hr<17?'Afternoon':'Evening') + ', ' + CONFIG.name;
+  $('greet').textContent = (hr<5?'Late night':hr<12?'Morning':hr<17?'Afternoon':'Evening') + ', ' + CONFIG.name + ' x';
   const tp = fmtParts(a.t);
   $('sunTime').textContent = tp.t; $('ampm').textContent = tp.ap;
   const dl = dayIdx===todayIdx ? 'Today’s' : dayIdx===todayIdx+1 ? 'Tomorrow’s' : dayIdx===todayIdx-1 ? 'Yesterday’s' : fmtDay(a.t)+'’s';
@@ -465,7 +480,7 @@ function render(){
   $('dateLbl').textContent = fmtDate(a.t);
   $('colours').textContent = coloursFor(a);
   const mins = Math.round((a.t-now)/60000);
-  $('until').textContent = past ? 'Already happened' : dayIdx>todayIdx ? '' : mins>=60 ? `in ${Math.floor(mins/60)}h ${mins%60}m` : mins>0 ? `in ${mins} min` : mins>-90 ? `${-mins} min ago` : 'Already set';
+  $('until').textContent = past ? 'Already happened' : dayIdx>todayIdx ? (dayIdx-todayIdx>=4 ? 'Long-range forecast, may change' : '') : mins>=60 ? `in ${Math.floor(mins/60)}h ${mins%60}m` : mins>0 ? `in ${mins} min` : mins>-90 ? `${-mins} min ago` : 'Already set';
   $('gold').textContent = Math.round(tw.goldMin) + ' min';
   $('scoreWord').textContent = wordFor(a.score); $('scoreBig').textContent = a.score.toFixed(1);
   $('scoreFill').dataset.w = a.score*10;
@@ -521,66 +536,92 @@ function classify(t){
   const m = t.tourism==='viewpoint' ? 'viewpoint' : t.natural && BASE[t.natural] ? t.natural : t.man_made==='pier' ? 'pier' : t.leisure==='park' ? 'park' : null;
   return m ? {k:m==='park'?'park':'nature', kind:BASE[m][0], base:BASE[m][1]} : null;
 }
-const OVERPASS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-async function overpass(q){
-  for (const url of OVERPASS){
-    try{
-      const r = await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
-      if (r.ok) return await r.json();
-    }catch(e){}
-  }
-  throw new Error('overpass');
+const OVERPASS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+function ovpOne(url, q, ms){
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), ms);
+  return fetch(url+'?data='+encodeURIComponent(q), {signal:ctl.signal})
+    .then(r => { if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(j => { if(!j || !Array.isArray(j.elements) || (j.remark && /error|timed out|out of memory/i.test(j.remark) && !j.elements.length)) throw new Error('bad'); return j; })
+    .finally(() => clearTimeout(timer));
 }
-async function loadSpots(){
-  spots = null; $('spots').innerHTML = '<p class="note">Looking for places nearby…</p>';
-  const {lat,lon} = loc, A = `(around:8000,${lat},${lon})`, V = `(around:5000,${lat},${lon})`;
-  const am = '[amenity~"^(bar|pub|restaurant|cafe|nightclub)$"][name]';
-  const q = `[out:json][timeout:25];(
-    nwr${A}[tourism=viewpoint];
-    nwr${A}[natural~"^(peak|hill|beach|cliff)$"];
-    nwr${A}[man_made=pier];
-    nwr${A}[leisure=park][name];
-    nwr${V}${am}[~"^(rooftop|roof:terrace|roof_terrace|roof)$"~"^yes$"];
-    nwr${V}${am}[name~"roof|sky|panoram|terrace|views?",i];
-  );out center 250;`;
+function overpass(q, ms=14000){
+  return Promise.any(OVERPASS.map(u => ovpOne(u, q, ms)));
+}
+function cacheKey(){ return 'ww-'+loc.lat.toFixed(2)+','+loc.lon.toFixed(2); }
+function parseSpots(elements){
+  const {lat,lon} = loc, out = [], seen = new Set();
+  for (const e of elements){
+    const tags = e.tags||{}, c = classify(tags); if(!c) continue;
+    const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la==null) continue;
+    const name = tags.name || c.kind, key = name+Math.round(la*300)+Math.round(lo*300);
+    if (seen.has(key)) continue; seen.add(key);
+    const km = dist(lat,lon,la,lo), ele = parseFloat(tags.ele)||0;
+    const sc = c.base + (tags.name?.5:0) + clamp(ele/150,0,2.5) - km*(c.k==='venue'?.45:.55);
+    out.push({name, kind:c.kind, group:c.k, la, lo, km, ele, sc});
+  }
+  out.sort((a,b)=>b.sc-a.sc);
+  const cap = {venue:5, park:2, nature:7}, count = {venue:0, park:0, nature:0}, pick = [];
+  for (const s of out){ if (count[s.group] >= cap[s.group]) continue; count[s.group]++; pick.push(s); if (pick.length===10) break; }
+  return pick;
+}
+let spotsRun = 0;
+async function loadSpots(force){
+  const run = ++spotsRun, {lat,lon} = loc;
   try{
-    const j = await overpass(q);
-    const out = [], seen = new Set();
-    for (const e of j.elements){
-      const tags = e.tags||{}, c = classify(tags); if(!c) continue;
-      if (c.k==='nature' && !tags.name && !/Viewpoint|Hill|Peak/.test(c.kind)) { /* unnamed beaches etc. still fine */ }
-      const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la==null) continue;
-      const name = tags.name || c.kind, key = name+Math.round(la*300)+Math.round(lo*300);
-      if (seen.has(key)) continue; seen.add(key);
-      const km = dist(lat,lon,la,lo), ele = parseFloat(tags.ele)||0;
-      const sc = c.base + (tags.name?.5:0) + clamp(ele/150,0,2.5) - km*(c.k==='venue'?.45:.55);
-      out.push({name, kind:c.kind, group:c.k, la, lo, km, ele, sc});
-    }
-    out.sort((a,b)=>b.sc-a.sc);
-    const cap = {venue:3, park:1, nature:4}, count = {venue:0, park:0, nature:0}, pick = [];
-    for (const s of out){ if (count[s.group] >= cap[s.group]) continue; count[s.group]++; pick.push(s); if (pick.length===6) break; }
-    spots = pick;
-  }catch(e){ spots = []; spots.failed = true; }
+    const c = !force && JSON.parse(localStorage.getItem(cacheKey())||'null');
+    if (c && Date.now()-c.at < 6*36e5 && c.spots.length){ spots = c.spots; renderSpots(); return; }
+  }catch(e){}
+  spots = null; $('spots').innerHTML = '<p class="note">Looking for places nearby…</p>';
+  const A = `(around:8000,${lat},${lon})`, V = `(around:4000,${lat},${lon})`;
+  const am = '["amenity"~"^(bar|pub|restaurant|cafe|nightclub)$"]["name"]';
+  const qNature = `[out:json][timeout:20];(
+    nwr${A}["tourism"="viewpoint"];
+    nwr${A}["natural"~"^(peak|hill|beach|cliff)$"];
+    nwr${A}["man_made"="pier"];
+    nwr${A}["leisure"="park"]["name"];
+  );out center 150;`;
+  const qVenue = `[out:json][timeout:20];(
+    nwr${V}${am}["rooftop"="yes"];
+    nwr${V}${am}["roof:terrace"="yes"];
+    nwr${V}${am}["name"~"roof|sky|panoram",i];
+  );out center 80;`;
+  const [n, v] = await Promise.allSettled([overpass(qNature), overpass(qVenue)]);
+  if (run !== spotsRun) return;
+  const els = [n,v].flatMap(r => r.status==='fulfilled' ? r.value.elements : []);
+  if (n.status==='rejected' && v.status==='rejected'){ spots = []; spots.failed = true; renderSpots(); return; }
+  spots = parseSpots(els);
+  if (spots.length){ try{ localStorage.setItem(cacheKey(), JSON.stringify({at:Date.now(), spots})); }catch(e){} }
+  if (n.status==='rejected') spots.partial = true;
   renderSpots();
 }
 function renderSpots(){
   $('wwSub').textContent = `Rooftops, hills and viewpoints near ${loc.name || 'you'}`;
   if (spots === null) return;
-  if (!spots.length) { $('spots').innerHTML = `<p class="note">${spots.failed?'Couldn’t load nearby places. Check your connection and reopen the app.':'Nothing found nearby. Look for open or higher ground facing west.'}</p>`; return; }
-  const sunset = naive(data.daily.sunset[dayIdx]), now = nowLocal(), past = dayIdx < todayIdx;
-  $('spots').innerHTML = spots.map((s,i)=>{
-    const byFoot = s.km < 2.5, mins = Math.round(byFoot ? s.km*1.3/5*60 : s.km*1.3/35*60+3);
-    const leave = sunset - 15*6e4 - mins*6e4;
-    const go = past ? 'Open in Maps' : (leave > now || dayIdx>todayIdx ? `Leave by ${fmtT(leave)}` : 'Head there now') + '. Open in Maps';
-    const url = `https://maps.apple.com/?daddr=${s.la},${s.lo}&dirflg=${byFoot?'w':'d'}&q=${encodeURIComponent(s.name)}`;
-    const el = s.ele ? `, ${Math.round(s.ele)} m up` : '';
-    return `<a class="spot ${i===0?'best':''}" href="${url}">
-      ${i===0?'<div class="tag">Best nearby</div>':''}
-      <div class="nm">${esc(s.name)}</div>
-      <div class="meta">${esc(s.kind)}${el}. ${s.km.toFixed(1)} km away, ${mins} min ${byFoot?'walk':'drive'}.</div>
-      <div class="go">${go}</div></a>`;
-  }).join('') + `<p class="note">Ranked by height, views and distance. The sun sets ${$('dir').textContent.split(',')[0].toLowerCase()}, so check that side is open.</p>`;
+  if (!spots.length) { $('spots').innerHTML = `<p class="note">${spots.failed?'Couldn’t load nearby places. The map service may be busy.':'Nothing found nearby. Look for open or higher ground facing west.'}</p><button class="pill retry" style="max-width:none;margin-top:10px">Try again</button>`; return; }
+  $('spots').innerHTML = spots.slice(0,2).map((s,i)=>spotHtml(s,i)).join('')
+    + (spots.length>2 ? `<button class="pill morebtn" id="moreLoc" style="max-width:none;margin-top:14px">Show more locations</button>` : '')
+    + `<p class="note">Ranked by height, views and distance. The sun sets ${$('dir').textContent.split(',')[0].toLowerCase()}, so check that side is open.</p>`;
+  if ($('morePage').classList.contains('open')) renderMore();
 }
+function spotHtml(s,i){
+  const sunset = naive(data.daily.sunset[dayIdx]), now = nowLocal(), past = dayIdx < todayIdx;
+  const byFoot = s.km < 2.5, mins = Math.round(byFoot ? s.km*1.3/5*60 : s.km*1.3/35*60+3);
+  const leave = sunset - 15*6e4 - mins*6e4;
+  const go = !past && (leave > now || dayIdx>todayIdx) ? `Leave by ${fmtT(leave)}. Open in maps` : 'Open in maps';
+  const url = `https://maps.apple.com/?daddr=${s.la},${s.lo}&dirflg=${byFoot?'w':'d'}&q=${encodeURIComponent(s.name)}`;
+  const el = s.ele ? `, ${Math.round(s.ele)} m up` : '';
+  return `<a class="spot ${i===0?'best':''}" href="${url}">
+    ${i===0?'<div class="tag">Best nearby</div>':''}
+    <div class="nm">${esc(s.name)}</div>
+    <div class="meta">${esc(s.kind)}${el}. ${s.km.toFixed(1)} km away, ${mins} min ${byFoot?'walk':'drive'}.</div>
+    <div class="go">${go}</div></a>`;
+}
+function renderMore(){
+  $('moreSub').textContent = `More places to watch near ${loc.name || 'you'}`;
+  $('moreList').innerHTML = (spots||[]).slice(2).map((s,i)=>spotHtml(s,-1)).join('') || '<p class="note">No other places found nearby.</p>';
+}
+function openMore(){ renderMore(); $('morePage').classList.add('open'); document.body.classList.add('lock'); $('moreBack').focus({preventScroll:true}); }
+function closeMore(){ $('morePage').classList.remove('open'); document.body.classList.remove('lock'); const b=$('moreLoc'); if(b) b.focus({preventScroll:true}); }
 
 /* ---------- Our spots page ---------- */
 let sp = {data:null, at:0, day:0, loading:false};
@@ -630,6 +671,8 @@ function openOur(){
 }
 function closeOur(){ $('spotsPage').classList.remove('open'); document.body.classList.remove('lock'); $('ourBtn').focus({preventScroll:true}); }
 $('ourBtn').onclick = openOur;
+$('spots').onclick = e => { if (e.target.closest('.retry')) loadSpots(true); else if (e.target.closest('#moreLoc')) openMore(); };
+$('moreBack').onclick = closeMore;
 $('spotsBack').onclick = closeOur;
 $('spDays').onclick = e => { const b = e.target.closest('button'); if(!b) return; sp.day = +b.dataset.i; renderOur(); };
 
@@ -694,7 +737,7 @@ $('q').oninput = e => {
   }, 300);
 };
 $('week').onclick = e => { const b = e.target.closest('.wk'); if(!b) return; dayIdx = +b.dataset.i; render(); markWeek(false); };
-document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('sheet').classList.remove('open'); if ($('spotsPage').classList.contains('open')) closeOur(); } });
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('sheet').classList.remove('open'); if ($('morePage').classList.contains('open')) closeMore(); else if ($('spotsPage').classList.contains('open')) closeOur(); } });
 document.addEventListener('visibilitychange', () => { if(!document.hidden && loc) start(loc); });
 
 /* ---------- boot ---------- */
