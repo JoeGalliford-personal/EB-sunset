@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smelly's Sunsets</title>
+<meta name="theme-color" content="#b5532a" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smelly's Sunsets">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#0e0807;
+  --ink:#fbf1e8;
+  --ink-dim:rgba(251,241,232,.62);
+  --rule:rgba(251,241,232,.14);
+  --accent:#ffa42e;
+  --sky-a:#b5532a; --sky-b:#7a2c1a; --sky-c:#1d0f0b;
+  --sans:'Instrument Sans', -apple-system, 'SF Pro Text', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground)}
+body{font-family:var(--sans);color:var(--ink);background:var(--ground);min-height:100dvh;-webkit-text-size-adjust:100%;padding-bottom:max(48px,env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
+body.lock{overflow:hidden}
+.sky{position:absolute;inset:0 0 auto 0;height:640px;background:linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 34%,var(--sky-c) 62%,var(--ground) 100%);z-index:0}
+.bloom{position:absolute;left:50%;top:190px;width:340px;height:260px;margin-left:-170px;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,var(--accent) 0%,transparent 68%);opacity:.55;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px}
+header{padding-top:calc(env(safe-area-inset-top) + 14px);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.greet{font-size:17px;font-style:italic;font-weight:500}
+button{font:inherit;color:inherit}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(14,8,7,.4);border:1px solid var(--rule);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);max-width:58%}
+.pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill svg{flex:none}
+.arc{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+.arc .path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:2;stroke-dasharray:7 7;stroke-linecap:round}
+.arc .hz{stroke:rgba(255,255,255,.28);stroke-width:1.5}
+
+/* week strip */
+.week{display:flex;gap:8px;overflow-x:auto;margin:2px -18px 14px;padding:2px 18px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.week::-webkit-scrollbar{display:none}
+.wk{flex:none;min-width:66px;background:rgba(14,8,7,.34);border:1px solid var(--rule);border-radius:18px;padding:9px 6px 8px;text-align:center;cursor:pointer;color:var(--ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wk .d{display:block;font-size:13px;font-style:italic;color:var(--ink-dim)}
+.wk .t{display:block;font-size:17px;font-weight:500;margin-top:2px}
+.wk .s{display:block;font-size:13px;color:var(--accent);margin-top:1px}
+.wk.past{opacity:.78}
+.wk.today .d{color:var(--ink);font-weight:600}
+.wk[aria-pressed="true"]{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);opacity:1}
+
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(40,18,12,.58) 38%,rgba(14,8,7,.72) 100%);border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:20px 20px 22px;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.head h1{font-size:20px;font-weight:600;font-style:normal}
+.head .date{font-size:15px;font-style:italic;font-weight:500;white-space:nowrap}
+.sub{font-size:15px;font-style:italic;color:var(--ink-dim);margin-top:2px}
+.time{font-size:clamp(78px,23vw,98px);font-weight:400;letter-spacing:-.03em;line-height:1;margin-top:20px;display:flex;align-items:baseline;gap:8px}
+.time small{font-size:20px;font-style:italic;color:var(--ink-dim);letter-spacing:0}
+.until{font-size:15px;font-style:italic;color:var(--ink-dim);margin-top:4px;min-height:1.2em}
+.scoreblock{margin-top:22px;padding-top:22px;border-top:1px solid var(--rule)}
+.sc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sc-num{font-size:clamp(60px,18vw,72px);line-height:.9;font-weight:500;letter-spacing:-.03em;color:var(--accent)}
+.sc-num small{font-size:20px;font-style:italic;font-weight:400;letter-spacing:0;color:var(--ink-dim);margin-left:4px}
+.sc-word{font-size:clamp(20px,6vw,24px);font-style:italic;font-weight:500;text-align:right;line-height:1.05;padding-bottom:4px}
+.sc-track{height:6px;border-radius:10px;background:rgba(255,255,255,.12);margin-top:20px;overflow:hidden}
+.sc-track i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#7f8aa3,#ff7a2e 55%,#ffb347);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sc-best{margin-top:14px;font-size:15px;font-style:italic;color:var(--ink-dim)}
+.sc-best b{font-style:normal;font-weight:500;color:var(--ink);margin-left:4px}
+.verdict{font-size:19px;line-height:1.4;font-weight:500;max-width:30ch;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin-top:24px}
+.grid dt{font-size:15px;font-style:italic;color:var(--ink-dim)}
+.grid dd{font-size:22px;font-weight:500;margin-top:3px}
+.mini{display:flex;align-items:center;gap:10px}
+.mini .tr{flex:1;max-width:84px;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.mini .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff7a2e,#ff3d4a);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.meter{margin-top:26px}
+.meter .l{font-size:15px;font-style:italic;color:var(--ink-dim);margin-bottom:8px}
+.meter .trk{height:46px;border-radius:23px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.meter .fill{height:100%;min-width:56px;width:0;border-radius:23px;background:linear-gradient(90deg,#000 0%,#7a2c1a 28%,#ff7a2e 58%,#2f7fd0 100%);display:flex;align-items:center;padding-left:16px;font-size:17px;font-style:italic;font-weight:500;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;padding:16px 10px}
+.strip dt{font-size:14px;font-style:italic;color:var(--ink-dim)}
+.strip dd{font-size:21px;font-weight:500;margin-top:4px}
+.strip dd.hi{color:var(--accent);font-style:italic;font-weight:600}
+h2,.h2{font-size:19px;font-weight:600;font-style:normal;display:block}
+
+/* drawer */
+.drawer{padding:0}
+.dr-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;padding:20px;cursor:pointer;text-align:left;border-radius:26px}
+.dr-btn .tx{display:block}
+.dr-btn .sub{display:block}
+.dr-btn svg{flex:none;transition:transform .3s}
+.drawer.open .dr-btn svg{transform:rotate(180deg)}
+.dr-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.drawer.open .dr-body{grid-template-rows:1fr}
+.dr-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .35s}
+.drawer.open .dr-in{visibility:visible;transition-delay:0s}
+.dr-pad{padding:0 20px 20px}
+.bars>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--rule)}
+.bars .n{font-weight:500;font-size:17px}
+.bars .v{font-size:17px;text-align:right}
+.bars .t{font-size:14px;font-style:italic;color:var(--ink-dim);grid-column:1/-1}
+.bar{grid-column:1/-1;height:5px;background:rgba(255,255,255,.12);border-radius:5px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:#7f8aa3;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar i.good{background:linear-gradient(90deg,#ff7a2e,#ffb347)}.bar i.ok{background:#d9a0c8}
+
+/* where to watch */
+.spot{display:block;text-decoration:none;color:inherit;padding:15px 0;border-top:1px solid var(--rule)}
+.spot:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.spot .tag{font-size:14px;font-style:italic;color:var(--accent);margin-bottom:2px}
+.spot .nm{font-size:19px;font-weight:600}
+.spot.best .nm{color:var(--accent)}
+.spot .meta{font-size:15px;color:var(--ink-dim);margin-top:3px}
+.spot .go{font-size:15px;margin-top:6px;font-style:italic;font-weight:500}
+.note{font-size:15px;font-style:italic;color:var(--ink-dim);padding:12px 0 0}
+#spots{margin-top:12px}
+
+/* our spots row */
+.ourrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;cursor:pointer;color:var(--ink)}
+.ourrow .sub{display:block}
+.ourrow svg{flex:none}
+
+/* full page sheet */
+.page{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#34150d 0%,#0e0807 55%);overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.page.open{transform:none;visibility:visible;transition-delay:0s}
+.pg-in{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px max(40px,env(safe-area-inset-bottom))}
+.pg-in h3{font-size:30px;font-style:normal;font-weight:600;margin:18px 0 4px}
+.pg-days{display:flex;gap:8px;margin:16px 0 8px}
+.pg-days button{background:rgba(14,8,7,.32);border:1px solid var(--rule);border-radius:99px;padding:7px 15px;font-size:14px;font-style:italic;cursor:pointer;color:var(--ink-dim)}
+.pg-days button[aria-pressed="true"]{color:var(--ink);background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34)}
+.sp{display:block;text-decoration:none;color:inherit;padding:18px 0;border-top:1px solid var(--rule)}
+.sp-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.sp .nm{font-size:21px;font-weight:600}
+.sp .tag{font-size:14px;font-style:italic;color:var(--accent);margin-bottom:2px}
+.sp .meta{font-size:15px;color:var(--ink-dim);margin-top:3px}
+.sp .t{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-top:10px}
+.sp .t small{font-size:15px;font-style:italic;color:var(--ink-dim);letter-spacing:0;margin-left:5px}
+.sp .sc{text-align:right;flex:none}
+.sp .sc b{display:block;font-size:34px;font-weight:500;letter-spacing:-.02em;line-height:1;color:var(--accent)}
+.sp .sc span{display:block;font-size:15px;font-style:italic;margin-top:3px}
+.sp .bar{margin-top:14px;height:4px}
+.sp .note{padding:6px 0 0}
+.reel{display:flex;gap:10px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reel::-webkit-scrollbar{display:none}
+.ph{flex:none;width:62%;max-width:250px;aspect-ratio:3/4;padding:0;border:1px solid var(--rule);border-radius:18px;overflow:hidden;background:#1a0f0c;cursor:pointer;scroll-snap-align:center}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(8,5,4,.94);display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 56px) 14px max(24px,env(safe-area-inset-bottom))}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.lb-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px}
+.lb-n{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:rgba(14,8,7,.6);font-size:28px;line-height:1;cursor:pointer}
+.lb-prev{left:8px}.lb-next{right:8px}
+.pg-in #moreList .spot:first-child{border-top:1px solid var(--rule)}
+.more{text-align:center;font-size:18px;font-style:italic;color:var(--ink-dim);padding:26px 0 6px;border-top:1px solid var(--rule)}
+
+footer{margin:22px 4px 0;font-size:13px;color:var(--ink-dim);line-height:1.5;font-style:italic}
+footer a{color:inherit}
+.sheet{position:fixed;inset:0;background:rgba(10,6,5,.86);z-index:30;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 20px 20px}
+.sheet.open{display:flex}
+.sheet>div{width:100%;max-width:440px}
+.sheet h3{font-size:24px;font-style:normal;font-weight:600;margin-bottom:14px}
+.sheet input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border-radius:14px;border:1px solid var(--rule);background:rgba(255,255,255,.08);color:var(--ink)}
+.sheet ul{list-style:none;margin-top:8px}
+.sheet li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:14px 2px;font-size:17px;cursor:pointer}
+.sheet .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.status{padding-top:26px;font-size:18px;line-height:1.45;font-style:italic}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i,.mini .tr i,.meter .fill,.sc-track i,.dr-body,.dr-btn svg,.page{transition:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="bloom"></div></div>
+
+<div class="wrap">
+  <header>
+    <span class="greet" id="greet">&nbsp;</span>
+    <button class="pill" id="changeBtn" aria-label="Change place">
+      <svg width="13" height="16" viewBox="0 0 13 16" fill="none" aria-hidden="true"><path d="M6.5 15C6.5 15 12 9.6 12 6.2A5.5 5.5 0 0 0 1 6.2C1 9.6 6.5 15 6.5 15Z" stroke="currentColor" stroke-width="1.4"/><circle cx="6.5" cy="6.2" r="1.9" fill="currentColor"/></svg>
+      <span id="place">Finding you…</span>
+    </button>
+  </header>
+
+  <div id="main" class="hidden">
+    <svg class="arc" viewBox="0 0 400 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3cf"/><stop offset=".6" stop-color="#ffc060"/><stop offset="1" stop-color="#ff9a3c"/></radialGradient>
+        <radialGradient id="sunGlow"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      </defs>
+      <line class="hz" x1="0" y1="178" x2="400" y2="178"/>
+      <path id="arcPath" class="path" d="M20 178 C 110 178, 120 34, 200 34 S 290 178, 380 178"/>
+      <circle id="sunGlowC" r="34" fill="url(#sunGlow)"/>
+      <circle id="sunDot" r="13" fill="url(#sunG)"/>
+    </svg>
+
+    <div class="week" id="week" role="group" aria-label="Sunsets this week"></div>
+
+    <section class="glass" aria-label="Sunset time and score">
+      <div class="head"><h1 id="dayLbl">Today’s sunset</h1><span class="date" id="dateLbl"></span></div>
+      <div class="sub" id="colours"></div>
+      <div class="time"><span id="sunTime">--:--</span><small id="ampm"></small></div>
+      <div class="until" id="until"></div>
+
+      <div class="scoreblock">
+        <div class="sc-top">
+          <div class="sc-num"><span id="scoreBig">0.0</span><small>/10</small></div>
+          <div class="sc-word" id="scoreWord"></div>
+        </div>
+        <div class="sc-track" aria-hidden="true"><i id="scoreFill"></i></div>
+        <p class="verdict" id="verdict"></p>
+        <div class="sc-best"><span>Best light</span> <b id="bestLight"></b></div>
+      </div>
+
+      <dl class="grid">
+        <div><dt>Golden hour</dt><dd id="gold"></dd></div>
+        <div><dt>Look towards</dt><dd id="dir"></dd></div>
+        <div><dt>Cloud cover</dt><dd class="mini"><span id="cloudV"></span><span class="tr"><i id="cloudB"></i></span></dd></div>
+        <div><dt>Temperature</dt><dd class="mini"><span id="tempV"></span><span class="tr"><i id="tempB"></i></span></dd></div>
+      </dl>
+      <div class="meter">
+        <div class="l">Golden hour</div>
+        <div class="trk"><div class="fill" id="meterFill"><span id="meterV">0%</span></div></div>
+      </div>
+    </section>
+
+    <section class="glass strip">
+      <dl style="display:contents">
+        <div><dt>Golden hour</dt><dd id="tGold"></dd></div>
+        <div><dt>Sunset</dt><dd class="hi" id="tSet"></dd></div>
+        <div><dt>Dusk</dt><dd id="tDusk"></dd></div>
+      </dl>
+    </section>
+
+    <section class="glass drawer" id="skyDrawer">
+      <button class="dr-btn" id="skyBtn" aria-expanded="false" aria-controls="skyBody">
+        <span class="tx"><span class="h2">What the sky is doing</span><span class="sub">Cloud, haze and rain at sunset</span></span>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="dr-body" id="skyBody">
+        <div class="dr-in"><div class="dr-pad"><div class="bars" id="bars"></div></div></div>
+      </div>
+    </section>
+
+    <section class="glass">
+      <h2>Where to watch</h2>
+      <div class="sub" id="wwSub">Rooftops, hills and viewpoints nearby</div>
+      <div id="spots"><p class="note">Looking for places nearby…</p></div>
+    </section>
+
+    <button class="glass ourrow" id="ourBtn" aria-haspopup="dialog">
+      <span><span class="h2">Our spots ❤️</span><span class="sub">Sunset time and score at all ten places</span></span>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <section class="glass photos" aria-label="Our sunsets">
+      <span class="h2">Our sunsets ☀️</span>
+      <span class="sub" style="display:block">Sunsets we’ve watched together</span>
+      <div class="reel" id="reel">
+        <button class="ph" data-i="0"><img src="images/sunset-1.jpg" alt="Sunset over a rooftop gig with pink smoke and orange clouds" loading="lazy"></button>
+        <button class="ph" data-i="1"><img src="images/sunset-2.jpg" alt="Sun setting over the sea" loading="lazy"></button>
+        <button class="ph" data-i="2"><img src="images/sunset-3.jpg" alt="Orange sunset behind a poolside umbrella and string lights" loading="lazy"></button>
+        <button class="ph" data-i="3"><img src="images/sunset-4.jpg" alt="Pink and blue dusk over a busy beach" loading="lazy"></button>
+        <button class="ph" data-i="4"><img src="images/sunset-5.jpg" alt="Tree silhouette reflected in a pool at sunset" loading="lazy"></button>
+        <button class="ph" data-i="5"><img src="images/sunset-6.jpg" alt="Eclipse-style sunset behind a person in eclipse glasses" loading="lazy"></button>
+      </div>
+    </section>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <footer>
+    Forecast and recorded weather: <a href="https://open-meteo.com/">Open-Meteo</a>. Places: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+    The score is an estimate from cloud, haze and rain data, not a promise. Check opening times before heading to a venue.
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo">
+  <button class="lb-x pill" id="lbClose" aria-label="Close photo" style="max-width:none">Close</button>
+  <button class="lb-n lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-n lb-next" id="lbNext" aria-label="Next photo">›</button>
+</div>
+
+<div class="page" id="morePage" role="dialog" aria-modal="true" aria-label="More places to watch">
+  <div class="pg-in">
+    <button class="pill" id="moreBack" style="max-width:none">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Back</span>
+    </button>
+    <h3>Where to watch</h3>
+    <p class="sub" id="moreSub"></p>
+    <div id="moreList"></div>
+  </div>
+</div>
+
+<div class="page" id="spotsPage" role="dialog" aria-modal="true" aria-label="Our spots">
+  <div class="pg-in">
+    <button class="pill" id="spotsBack" style="max-width:none">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Back</span>
+    </button>
+    <h3>Our spots ❤️</h3>
+    <p class="sub">Sunset time and score at each place. Times are local to each place.</p>
+    <div class="pg-days" id="spDays" role="group" aria-label="Day"></div>
+    <div id="spList"></div>
+    <p class="more">&amp; many more to come</p>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Change place">
+  <div>
+    <h3>Change place</h3>
+    <button class="pill" id="goHome" style="margin-bottom:12px;max-width:none">Back to home</button>
+    <input id="q" type="search" placeholder="Search a town or city" autocomplete="off" aria-label="Search a town or city">
+    <ul id="results"></ul>
+    <div class="row">
+      <button class="pill" id="useGps" style="max-width:none">Use my location</button>
+      <button class="pill" id="closeSheet" style="max-width:none">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+/* ================= PERSONAL SETTINGS: edit these ================= */
+const CONFIG = {
+  name: 'Smelly',
+  home: {name:'London', lat:51.5072, lon:-0.1276},
+  // Our spots. Shown on the "Our spots" page with the sunset time and score for each.
+  // Add a note like: note:'Best on clear evenings.'
+  favourites: [
+    {name:'Blackheath', lat:51.4659, lon:0.0090},
+    {name:'London Bridge', lat:51.5079, lon:-0.0877},
+    {name:'Haslemere', lat:51.0886, lon:-0.7122},
+    {name:'Holbox', lat:21.5236, lon:-87.3790},
+    {name:'Copenhagen', lat:55.6761, lon:12.5683},
+    {name:'Cervinia', lat:45.9337, lon:7.6306},
+    {name:'Tisno', lat:43.7936, lon:15.6417},
+    {name:'Dublin', lat:53.3498, lon:-6.2603},
+    {name:'Sotogrande', lat:36.2870, lon:-5.2830},
+    {name:'Corfu', lat:39.6243, lon:19.9217}
+  ]
+};
+const PAST_DAYS = 6, FORECAST_DAYS = 8; // today plus the next 7 days
+/* ================================================================= */
+const $ = id => document.getElementById(id);
+const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+const lerp = (a,b,t) => a+(b-a)*t;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let loc = null, data = null, spots = null, dayIdx = 0, todayIdx = PAST_DAYS;
+
+/* ---------- time: API gives location-local strings; treat as naive UTC ---------- */
+const naive = s => Date.parse(s + (s.length === 16 ? ':00Z' : s.length === 10 ? 'T00:00:00Z' : 'Z'));
+const fmtT = ms => new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZone:'UTC'});
+const fmtParts = ms => {
+  const p = new Intl.DateTimeFormat([], {hour:'numeric',minute:'2-digit',timeZone:'UTC'}).formatToParts(new Date(ms));
+  const g = t => (p.find(x=>x.type===t)||{}).value || '';
+  return {t: g('hour')+g('literal')+g('minute'), ap: g('dayPeriod').toUpperCase()};
+};
+const fmtDay = ms => new Date(ms).toLocaleDateString([], {weekday:'long',timeZone:'UTC'});
+const fmtDayShort = ms => new Date(ms).toLocaleDateString([], {weekday:'short',timeZone:'UTC'});
+const fmtDate = ms => new Date(ms).toLocaleDateString([], {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const nowLocalOf = d => Date.now() + (d ? d.utc_offset_seconds*1000 : 0);
+const nowLocal = () => nowLocalOf(data);
+
+/* ---------- solar geometry ---------- */
+function decl(dateMs){
+  const n = Math.floor((dateMs - Date.UTC(new Date(dateMs).getUTCFullYear(),0,0))/864e5);
+  return 23.44*Math.sin(2*Math.PI*(284+n)/365)*Math.PI/180;
+}
+function hourAngle(lat, d, elevDeg){
+  const φ = lat*Math.PI/180, h = elevDeg*Math.PI/180;
+  const c = (Math.sin(h)-Math.sin(φ)*Math.sin(d))/(Math.cos(φ)*Math.cos(d));
+  return Math.abs(c)>1 ? null : Math.acos(c)*180/Math.PI;
+}
+function sunsetAzimuth(lat, dateMs){
+  const c = Math.sin(decl(dateMs))/Math.cos(lat*Math.PI/180);
+  return Math.abs(c)>1 ? null : 360 - Math.acos(c)*180/Math.PI;
+}
+function twilight(lat, setMs){
+  const d = decl(setMs), hs = hourAngle(lat,d,-0.833), hg = hourAngle(lat,d,6), hd = hourAngle(lat,d,-6);
+  const gold = (hs!=null && hg!=null) ? (hg-hs)*4 : 60;
+  const dusk = (hs!=null && hd!=null) ? (hd-hs)*4 : 30;
+  const goldMin = clamp(gold,20,180), duskMin = clamp(dusk,15,120);
+  return {goldMin, duskMin, goldStart:setMs-goldMin*6e4, dusk:setMs+duskMin*6e4};
+}
+const COMPASS = ['north','north-east','east','south-east','south','south-west','west','north-west'];
+const compass = d => COMPASS[Math.round(d/45)%8];
+
+/* ---------- sky colour from score ---------- */
+const SKY = [
+  [0,  ['#4a4f5c','#2f3038','#17171c']],
+  [4,  ['#8a5d4a','#4f2e2a','#1a110f']],
+  [7,  ['#c0602c','#80301c','#1d0f0b']],
+  [10, ['#d9531f','#8c1f1a','#220c0a']]
+];
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mix = (a,b,t) => '#'+hex(a).map((v,i)=>Math.round(lerp(v,hex(b)[i],t)).toString(16).padStart(2,'0')).join('');
+function paintSky(score){
+  let i = 0; while (i < SKY.length-2 && score > SKY[i+1][0]) i++;
+  const [s0,c0] = SKY[i], [s1,c1] = SKY[i+1], t = clamp((score-s0)/(s1-s0),0,1);
+  const c = c0.map((h,k) => mix(h,c1[k],t));
+  const r = document.documentElement.style;
+  r.setProperty('--sky-a',c[0]); r.setProperty('--sky-b',c[1]); r.setProperty('--sky-c',c[2]);
+  r.setProperty('--accent', mix('#cfc2b8','#ffa42e',clamp(score/6,0,1)));
+  document.querySelector('.bloom').style.opacity = (.15 + clamp(score/10,0,1)*.5).toFixed(2);
+  $('themeColor').setAttribute('content',c[0]);
+}
+
+/* ---------- scoring (works on any Open-Meteo response) ---------- */
+function sampleAt(arr, times, t){
+  let i = times.findIndex(x => x > t);
+  if (i === -1) i = times.length-1; else if (i === 0) i = 1;
+  const a = arr[i-1], b = arr[i];
+  if (a == null && b == null) return null;
+  const f = clamp((t-times[i-1])/(times[i]-times[i-1]),0,1);
+  return lerp(a ?? b, b ?? a, f);
+}
+function analyse(d, day){
+  const h = d.hourly;
+  d._times = d._times || h.time.map(naive);
+  const times = d._times, t = naive(d.daily.sunset[day]);
+  const get = (k,def) => { const v = sampleAt(h[k], times, t); return v==null||isNaN(v) ? def : v; };
+  const hi = get('cloud_cover_high',0), mid = get('cloud_cover_mid',0), low = get('cloud_cover_low',0);
+  const vis = get('visibility',24000), hum = get('relative_humidity_2m',60), pp = get('precipitation_probability',0), temp = get('temperature_2m',10);
+  const canvas = hi/100 + mid/100*0.6;
+  const f = canvas < .4 ? .25 + .75*canvas/.4 : canvas <= .85 ? 1 : 1 - (canvas-.85)/.55*.65;
+  const lowF = 1 - clamp((low-15)/70,0,1)*.85;
+  const visF = vis >= 5000 ? .6 + .4*clamp((vis-5000)/15000,0,1) : .3 + .3*vis/5000;
+  const humF = hum > 85 ? 1 - (hum-85)/15*.2 : 1;
+  const rainF = 1 - clamp(pp,0,100)/100*.6;
+  const score = clamp(10*f*lowF*visF*humF*rainF, .5, 9.9);
+  const total = 100*(1-(1-hi/100)*(1-mid/100)*(1-low/100));
+  return {t, hi, mid, low, vis, hum, pp, temp, total, score: Math.round(score*10)/10, canvas};
+}
+const wordFor = s => s<2.5?'Poor':s<4.5?'Fair':s<6.5?'Good':s<8.5?'Great':'Spectacular';
+function coloursFor(a){
+  if (a.pp>60 || a.low>70) return 'Grey, muted, damp';
+  if (a.score>=8.5) return 'Scarlet, orange, pink';
+  if (a.score>=6.5) return 'Orange, pink, gold';
+  if (a.score>=4.5) return 'Amber, rose, soft blue';
+  if (a.canvas<.15) return 'Pale gold, clear blue';
+  return 'Dusty pink, grey';
+}
+function verdictFor(a, past){
+  if (past){
+    if (a.score>=8.5) return 'A standout sunset, with high cloud lighting up the sky.';
+    if (a.score>=6.5) return 'A good one, with plenty of orange and pink.';
+    if (a.score>=4.5) return 'Some colour, though not a showstopper.';
+    if (a.score>=2.5) return 'A muted sunset, with cloud or haze in the way.';
+    return 'Little colour, with thick cloud or rain.';
+  }
+  if (a.pp > 60) return 'Rain is likely around sunset, so expect little colour.';
+  if (a.low > 70) return 'Thick low cloud will probably hide the sun before it sets.';
+  if (a.canvas < .15 && a.low < 25) return 'A clear sky gives a clean sunset, but with no cloud to light up the colour will be soft.';
+  if (a.score >= 8.5) return 'High cloud and a clear horizon should light up the whole sky. Don’t miss this one.';
+  if (a.score >= 6.5) return 'Good cloud cover with an open horizon. Expect strong orange and pink.';
+  if (a.low > 40) return 'Some cloud near the horizon may cut the show short, but the sky above could still catch colour.';
+  if (a.canvas > 1.1) return 'Heavy cloud overhead may mute the colours. Look for gaps near the horizon.';
+  return 'Mixed conditions. Some colour is likely, though it may not last long.';
+}
+
+/* ---------- week strip ---------- */
+function buildWeek(){
+  const d = data.daily;
+  $('week').innerHTML = d.sunset.map((s,i) => {
+    const ms = naive(s), a = analyse(data, i);
+    const cls = i<todayIdx ? 'past' : i===todayIdx ? 'today' : '';
+    const lbl = i===todayIdx ? 'Today' : i===todayIdx+1 ? 'Tomorrow' : fmtDayShort(ms);
+    return `<button class="wk ${cls}" data-i="${i}" aria-pressed="false" aria-label="${esc(fmtDay(ms))}, sunset ${esc(fmtT(ms))}, score ${a.score.toFixed(1)}">
+      <span class="d">${lbl}</span><span class="t">${esc(fmtT(ms))}</span><span class="s">${a.score.toFixed(1)}</span></button>`;
+  }).join('');
+}
+function markWeek(scroll){
+  const strip = $('week');
+  strip.querySelectorAll('.wk').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === dayIdx)));
+  if (scroll){
+    const b = strip.querySelector(`.wk[data-i="${dayIdx}"]`);
+    if (b) strip.scrollLeft = b.offsetLeft - strip.clientWidth/2 + b.clientWidth/2;
+  }
+}
+
+/* ---------- main render ---------- */
+function bar(name, pct, label, note, cls){
+  return `<div><span class="n">${name}</span><span class="v">${label}</span>
+  <div class="bar"><i class="${cls}" data-w="${clamp(pct,0,100)}"></i></div><span class="t">${note}</span></div>`;
+}
+function placeSun(a){
+  const path = $('arcPath'), len = path.getTotalLength();
+  const rise = naive(data.daily.sunrise[dayIdx]), set = a.t, now = nowLocal();
+  const f = dayIdx===todayIdx ? clamp((now-rise)/(set-rise),0,1) : 1;
+  const p = path.getPointAtLength(len*f);
+  [$('sunDot'),$('sunGlowC')].forEach(c => { c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); });
+}
+function setBarWidths(){
+  document.querySelectorAll('#bars .bar i').forEach(i=>i.style.width=i.dataset.w+'%');
+}
+function render(){
+  const a = analyse(data, dayIdx), now = nowLocal();
+  const past = dayIdx < todayIdx;
+  const tw = twilight(loc.lat, a.t);
+  const hr = new Date(now).getUTCHours();
+  $('greet').textContent = (hr<5?'Late night':hr<12?'Morning':hr<17?'Afternoon':'Evening') + ', ' + CONFIG.name + ' x';
+  const tp = fmtParts(a.t);
+  $('sunTime').textContent = tp.t; $('ampm').textContent = tp.ap;
+  const dl = dayIdx===todayIdx ? 'Today’s' : dayIdx===todayIdx+1 ? 'Tomorrow’s' : dayIdx===todayIdx-1 ? 'Yesterday’s' : fmtDay(a.t)+'’s';
+  $('dayLbl').textContent = dl + ' sunset';
+  $('dateLbl').textContent = fmtDate(a.t);
+  $('colours').textContent = coloursFor(a);
+  const mins = Math.round((a.t-now)/60000);
+  $('until').textContent = past ? 'Already happened' : dayIdx>todayIdx ? (dayIdx-todayIdx>=4 ? 'Long-range forecast, may change' : '') : mins>=60 ? `in ${Math.floor(mins/60)}h ${mins%60}m` : mins>0 ? `in ${mins} min` : mins>-90 ? `${-mins} min ago` : 'Already set';
+  $('gold').textContent = Math.round(tw.goldMin) + ' min';
+  $('scoreWord').textContent = wordFor(a.score); $('scoreBig').textContent = a.score.toFixed(1);
+  $('scoreFill').dataset.w = a.score*10;
+  $('cloudV').textContent = Math.round(a.total)+'%'; $('cloudB').dataset.w = a.total;
+  $('tempV').textContent = Math.round(a.temp)+'°'; $('tempB').dataset.w = clamp((a.temp+5)/40*100,4,100);
+  const total = tw.dusk - tw.goldStart;
+  const prog = dayIdx===todayIdx ? clamp((now - tw.goldStart)/total,0,1) : past ? 1 : 0;
+  $('meterV').textContent = Math.round(prog*100)+'%'; $('meterFill').dataset.w = prog*100;
+  $('tGold').textContent = fmtT(tw.goldStart); $('tSet').textContent = fmtT(a.t); $('tDusk').textContent = fmtT(tw.dusk);
+  $('verdict').textContent = verdictFor(a, past);
+  $('bestLight').textContent = `${fmtT(a.t-10*6e4)} to ${fmtT(a.t+20*6e4)}`;
+  const az = sunsetAzimuth(loc.lat, a.t);
+  $('dir').textContent = az==null ? 'Low on the horizon' : compass(az)[0].toUpperCase()+compass(az).slice(1);
+  paintSky(a.score); placeSun(a); markWeek(false);
+
+  $('bars').innerHTML =
+    bar('High cloud', a.hi, Math.round(a.hi)+'%', a.hi<15?'Little to light up from below.':a.hi<=80?'Catches the colour well.':'Very heavy, may mute the colour.', a.hi>=30&&a.hi<=80?'good':a.hi>=15?'ok':'bad') +
+    bar('Mid cloud', a.mid, Math.round(a.mid)+'%', a.mid<10?'Not much here, which is fine.':a.mid<=50?'Adds texture and colour.':'Can darken the sky overhead.', a.mid<=50?'good':a.mid<=75?'ok':'bad') +
+    bar('Low cloud', a.low, Math.round(a.low)+'%', a.low<15?'Clear horizon, the sun stays visible.':a.low<50?'Might block the last of the sun.':'Likely to hide the sun.', a.low<15?'good':a.low<50?'ok':'bad') +
+    bar('Clarity', clamp(a.vis/200,0,100), (a.vis/1000).toFixed(a.vis>=10000?0:1)+' km', `Humidity ${Math.round(a.hum)}%, rain chance ${Math.round(a.pp)}%.`, a.vis>=15000&&a.pp<30?'good':a.vis>=7000&&a.pp<60?'ok':'bad');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $('cloudB').style.width = $('cloudB').dataset.w+'%'; $('tempB').style.width = $('tempB').dataset.w+'%';
+    $('meterFill').style.width = $('meterFill').dataset.w+'%';
+    $('scoreFill').style.width = $('scoreFill').dataset.w+'%';
+    if ($('skyDrawer').classList.contains('open')) setBarWidths();
+  }));
+  renderSpots();
+}
+
+/* ---------- sky drawer ---------- */
+$('skyBtn').onclick = () => {
+  const dr = $('skyDrawer'), open = !dr.classList.contains('open');
+  dr.classList.toggle('open', open);
+  $('skyBtn').setAttribute('aria-expanded', String(open));
+  if (open) requestAnimationFrame(()=>requestAnimationFrame(setBarWidths));
+  else document.querySelectorAll('#bars .bar i').forEach(i=>i.style.width='0');
+};
+
+/* ---------- where to watch: places near her ---------- */
+const rad = x => x*Math.PI/180;
+function dist(a,b,c,d){const R=6371,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+const VENUE = {bar:'bar',pub:'pub',restaurant:'restaurant',cafe:'café',nightclub:'club'};
+const BASE = {viewpoint:['Viewpoint',5],peak:['Hill top',5],hill:['Hill',4.2],beach:['Beach',3.5],pier:['Pier',3.5],park:['Park',1.5],cliff:['Clifftop',4.5]};
+function classify(t){
+  if (t.amenity && VENUE[t.amenity]){
+    const tagged = ['rooftop','roof:terrace','roof_terrace','roof'].some(k => t[k]==='yes');
+    const nm = (t.name||'').toLowerCase();
+    const label = VENUE[t.amenity];
+    if (tagged || /roof|sky/.test(nm)) return {k:'venue', kind:'Rooftop '+label, base:5.6};
+    if (/panoram|terrace|views?\b/.test(nm)) return {k:'venue', kind:label[0].toUpperCase()+label.slice(1)+' with views', base:3.6};
+    return null;
+  }
+  const m = t.tourism==='viewpoint' ? 'viewpoint' : t.natural && BASE[t.natural] ? t.natural : t.man_made==='pier' ? 'pier' : t.leisure==='park' ? 'park' : null;
+  return m ? {k:m==='park'?'park':'nature', kind:BASE[m][0], base:BASE[m][1]} : null;
+}
+const OVERPASS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+function ovpOne(url, q, ms){
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), ms);
+  return fetch(url+'?data='+encodeURIComponent(q), {signal:ctl.signal})
+    .then(r => { if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(j => { if(!j || !Array.isArray(j.elements) || (j.remark && /error|timed out|out of memory/i.test(j.remark) && !j.elements.length)) throw new Error('bad'); return j; })
+    .finally(() => clearTimeout(timer));
+}
+function overpass(q, ms=14000){
+  return Promise.any(OVERPASS.map(u => ovpOne(u, q, ms)));
+}
+function cacheKey(){ return 'ww-'+loc.lat.toFixed(2)+','+loc.lon.toFixed(2); }
+function parseSpots(elements){
+  const {lat,lon} = loc, out = [], seen = new Set();
+  for (const e of elements){
+    const tags = e.tags||{}, c = classify(tags); if(!c) continue;
+    const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if(la==null) continue;
+    const name = tags.name || c.kind, key = name+Math.round(la*300)+Math.round(lo*300);
+    if (seen.has(key)) continue; seen.add(key);
+    const km = dist(lat,lon,la,lo), ele = parseFloat(tags.ele)||0;
+    const sc = c.base + (tags.name?.5:0) + clamp(ele/150,0,2.5) - km*(c.k==='venue'?.45:.55);
+    out.push({name, kind:c.kind, group:c.k, la, lo, km, ele, sc});
+  }
+  out.sort((a,b)=>b.sc-a.sc);
+  const cap = {venue:5, park:2, nature:7}, count = {venue:0, park:0, nature:0}, pick = [];
+  for (const s of out){ if (count[s.group] >= cap[s.group]) continue; count[s.group]++; pick.push(s); if (pick.length===10) break; }
+  return pick;
+}
+let spotsRun = 0;
+async function loadSpots(force){
+  const run = ++spotsRun, {lat,lon} = loc;
+  try{
+    const c = !force && JSON.parse(localStorage.getItem(cacheKey())||'null');
+    if (c && Date.now()-c.at < 6*36e5 && c.spots.length){ spots = c.spots; renderSpots(); return; }
+  }catch(e){}
+  spots = null; $('spots').innerHTML = '<p class="note">Looking for places nearby…</p>';
+  const A = `(around:8000,${lat},${lon})`, V = `(around:4000,${lat},${lon})`;
+  const am = '["amenity"~"^(bar|pub|restaurant|cafe|nightclub)$"]["name"]';
+  const qNature = `[out:json][timeout:20];(
+    nwr${A}["tourism"="viewpoint"];
+    nwr${A}["natural"~"^(peak|hill|beach|cliff)$"];
+    nwr${A}["man_made"="pier"];
+    nwr${A}["leisure"="park"]["name"];
+  );out center 150;`;
+  const qVenue = `[out:json][timeout:20];(
+    nwr${V}${am}["rooftop"="yes"];
+    nwr${V}${am}["roof:terrace"="yes"];
+    nwr${V}${am}["name"~"roof|sky|panoram",i];
+  );out center 80;`;
+  const [n, v] = await Promise.allSettled([overpass(qNature), overpass(qVenue)]);
+  if (run !== spotsRun) return;
+  const els = [n,v].flatMap(r => r.status==='fulfilled' ? r.value.elements : []);
+  if (n.status==='rejected' && v.status==='rejected'){ spots = []; spots.failed = true; renderSpots(); return; }
+  spots = parseSpots(els);
+  if (spots.length){ try{ localStorage.setItem(cacheKey(), JSON.stringify({at:Date.now(), spots})); }catch(e){} }
+  if (n.status==='rejected') spots.partial = true;
+  renderSpots();
+}
+function renderSpots(){
+  $('wwSub').textContent = `Rooftops, hills and viewpoints near ${loc.name || 'you'}`;
+  if (spots === null) return;
+  if (!spots.length) { $('spots').innerHTML = `<p class="note">${spots.failed?'Couldn’t load nearby places. The map service may be busy.':'Nothing found nearby. Look for open or higher ground facing west.'}</p><button class="pill retry" style="max-width:none;margin-top:10px">Try again</button>`; return; }
+  $('spots').innerHTML = spots.slice(0,2).map((s,i)=>spotHtml(s,i)).join('')
+    + (spots.length>2 ? `<button class="pill morebtn" id="moreLoc" style="max-width:none;margin-top:14px">Show more locations</button>` : '')
+    + `<p class="note">Ranked by height, views and distance. The sun sets ${$('dir').textContent.split(',')[0].toLowerCase()}, so check that side is open.</p>`;
+  if ($('morePage').classList.contains('open')) renderMore();
+}
+function spotHtml(s,i){
+  const sunset = naive(data.daily.sunset[dayIdx]), now = nowLocal(), past = dayIdx < todayIdx;
+  const byFoot = s.km < 2.5, mins = Math.round(byFoot ? s.km*1.3/5*60 : s.km*1.3/35*60+3);
+  const leave = sunset - 15*6e4 - mins*6e4;
+  const go = !past && (leave > now || dayIdx>todayIdx) ? `Leave by ${fmtT(leave)}. Open in maps` : 'Open in maps';
+  const url = `https://maps.apple.com/?daddr=${s.la},${s.lo}&dirflg=${byFoot?'w':'d'}&q=${encodeURIComponent(s.name)}`;
+  const el = s.ele ? `, ${Math.round(s.ele)} m up` : '';
+  return `<a class="spot ${i===0?'best':''}" href="${url}">
+    ${i===0?'<div class="tag">Best nearby</div>':''}
+    <div class="nm">${esc(s.name)}</div>
+    <div class="meta">${esc(s.kind)}${el}. ${s.km.toFixed(1)} km away, ${mins} min ${byFoot?'walk':'drive'}.</div>
+    <div class="go">${go}</div></a>`;
+}
+function renderMore(){
+  $('moreSub').textContent = `More places to watch near ${loc.name || 'you'}`;
+  $('moreList').innerHTML = (spots||[]).slice(2).map((s,i)=>spotHtml(s,-1)).join('') || '<p class="note">No other places found nearby.</p>';
+}
+function openMore(){ renderMore(); $('morePage').classList.add('open'); document.body.classList.add('lock'); $('moreBack').focus({preventScroll:true}); }
+function closeMore(){ $('morePage').classList.remove('open'); document.body.classList.remove('lock'); const b=$('moreLoc'); if(b) b.focus({preventScroll:true}); }
+
+/* ---------- Our spots page ---------- */
+let sp = {data:null, at:0, day:0, loading:false};
+async function loadOurSpots(){
+  if (sp.data && Date.now()-sp.at < 30*6e4) return renderOur();
+  sp.loading = true; renderOur();
+  const f = CONFIG.favourites;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${f.map(x=>x.lat).join(',')}&longitude=${f.map(x=>x.lon).join(',')}`+
+    `&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,precipitation_probability,temperature_2m`+
+    `&daily=sunrise,sunset&timezone=auto&forecast_days=3`;
+  try{
+    const r = await fetch(u); if(!r.ok) throw 0;
+    const j = await r.json();
+    sp.data = Array.isArray(j) ? j : [j]; sp.at = Date.now();
+  }catch(e){ sp.data = null; sp.error = true; }
+  sp.loading = false; renderOur();
+}
+function renderOur(){
+  const labels = ['Today','Tomorrow','Day after'];
+  const base = sp.data && sp.data[0] ? naive(sp.data[0].daily.sunset[2]) : null;
+  $('spDays').innerHTML = [0,1,2].map(i => `<button data-i="${i}" aria-pressed="${i===sp.day}">${i===2&&base?fmtDay(base):labels[i]}</button>`).join('');
+  const L = $('spList');
+  if (sp.loading) { L.innerHTML = '<p class="note">Loading sunsets…</p>'; return; }
+  if (!sp.data) { L.innerHTML = '<p class="note">Couldn’t load the forecast. Check your connection, close this page and try again.</p>'; return; }
+  const rows = CONFIG.favourites.map((f,i) => {
+    const d = sp.data[i]; if (!d) return null;
+    const a = analyse(d, sp.day), tp = fmtParts(a.t);
+    return {f, a, tp};
+  }).filter(Boolean);
+  const best = Math.max(...rows.map(r => r.a.score));
+  L.innerHTML = rows.map(({f,a,tp}) => {
+    const url = `https://maps.apple.com/?ll=${f.lat},${f.lon}&q=${encodeURIComponent(f.name)}`;
+    return `<a class="sp" href="${url}">
+      <div class="sp-row">
+        <div><div>${a.score===best?'<div class="tag">Best sunset of the lot</div>':''}<div class="nm">${esc(f.name)}</div></div>
+          <div class="meta">${esc(coloursFor(a))}</div>
+          <div class="t">${esc(tp.t)}<small>${esc(tp.ap)} local time</small></div></div>
+        <div class="sc"><b>${a.score.toFixed(1)}</b><span>${wordFor(a.score)}</span></div>
+      </div>
+      <div class="bar"><i class="${a.score>=6.5?'good':a.score>=4?'ok':''}" style="width:${a.score*10}%"></i></div>
+      ${f.note?`<p class="note">${esc(f.note)}</p>`:''}</a>`;
+  }).join('');
+}
+function openOur(){
+  $('spotsPage').classList.add('open'); document.body.classList.add('lock');
+  $('spotsBack').focus({preventScroll:true}); loadOurSpots();
+}
+function closeOur(){ $('spotsPage').classList.remove('open'); document.body.classList.remove('lock'); $('ourBtn').focus({preventScroll:true}); }
+$('ourBtn').onclick = openOur;
+$('spots').onclick = e => { if (e.target.closest('.retry')) loadSpots(true); else if (e.target.closest('#moreLoc')) openMore(); };
+$('moreBack').onclick = closeMore;
+
+/* ---------- Our sunsets photos ---------- */
+let lbI = 0, lbOpener = null;
+const phs = () => [...document.querySelectorAll('#reel .ph img')];
+function showLb(i){ const p = phs(); lbI = (i+p.length)%p.length; $('lbImg').src = p[lbI].src; $('lbImg').alt = p[lbI].alt; }
+$('reel').onclick = e => { const b = e.target.closest('.ph'); if(!b) return; lbOpener = b; showLb(+b.dataset.i); $('lightbox').classList.add('open'); document.body.classList.add('lock'); $('lbClose').focus({preventScroll:true}); };
+function closeLb(){ $('lightbox').classList.remove('open'); document.body.classList.remove('lock'); if(lbOpener) lbOpener.focus({preventScroll:true}); }
+$('lbClose').onclick = closeLb;
+$('lbPrev').onclick = () => showLb(lbI-1);
+$('lbNext').onclick = () => showLb(lbI+1);
+$('lightbox').onclick = e => { if (e.target === $('lightbox')) closeLb(); };
+document.addEventListener('keydown', e => {
+  if (!$('lightbox').classList.contains('open')) return;
+  if (e.key==='Escape') closeLb(); else if (e.key==='ArrowLeft') showLb(lbI-1); else if (e.key==='ArrowRight') showLb(lbI+1);
+});
+$('spotsBack').onclick = closeOur;
+$('spDays').onclick = e => { const b = e.target.closest('button'); if(!b) return; sp.day = +b.dataset.i; renderOur(); };
+
+/* ---------- data ---------- */
+async function loadWeather(){
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`+
+    `&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,precipitation_probability,temperature_2m`+
+    `&daily=sunrise,sunset&timezone=auto&past_days=${PAST_DAYS}&forecast_days=${FORECAST_DAYS}`;
+  const r = await fetch(u); if(!r.ok) throw new Error('weather');
+  data = await r.json();
+}
+async function placeName(){
+  try{
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lon}&localityLanguage=en`);
+    const j = await r.json();
+    return j.city || j.locality || j.principalSubdivision || 'Your location';
+  }catch(e){ return 'Your location'; }
+}
+async function start(l){
+  loc = l; localStorage.setItem('sundown-loc', JSON.stringify(l));
+  $('place').textContent = l.name || 'Your location';
+  $('status').textContent = ''; $('main').classList.add('hidden');
+  try{
+    await loadWeather();
+    const iso = new Date(nowLocal()).toISOString().slice(0,10);
+    const ti = data.daily.time.indexOf(iso); todayIdx = ti>=0 ? ti : PAST_DAYS;
+    dayIdx = naive(data.daily.sunset[todayIdx]) + 30*6e4 < nowLocal() ? Math.min(todayIdx+1, data.daily.sunset.length-1) : todayIdx;
+    $('main').classList.remove('hidden');
+    buildWeek(); render(); markWeek(true); loadSpots();
+    if (!l.name){ l.name = await placeName(); $('place').textContent = l.name; renderSpots(); localStorage.setItem('sundown-loc', JSON.stringify(l)); }
+  }catch(e){
+    $('status').textContent = 'Couldn’t load the forecast. Check your connection, then reopen the app.';
+  }
+}
+function gps(){
+  $('status').textContent = 'Finding your location…';
+  if (!navigator.geolocation){ $('status').textContent = 'Location isn’t available. Use the place button to search for a town.'; return; }
+  navigator.geolocation.getCurrentPosition(
+    p => start({lat:p.coords.latitude, lon:p.coords.longitude, gps:true}),
+    () => { $('status').textContent = 'Location is turned off. Use the place button to search for a town, or allow location for Safari in Settings.'; $('place').textContent = 'No location'; },
+    {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+}
+
+/* ---------- search sheet ---------- */
+let tmr;
+$('changeBtn').onclick = () => { $('sheet').classList.add('open'); $('q').focus(); };
+$('closeSheet').onclick = () => $('sheet').classList.remove('open');
+$('useGps').onclick = () => { $('sheet').classList.remove('open'); gps(); };
+if (!CONFIG.home) $('goHome').classList.add('hidden');
+$('goHome').onclick = () => { $('sheet').classList.remove('open'); start({...CONFIG.home}); };
+$('q').oninput = e => {
+  clearTimeout(tmr); const v = e.target.value.trim();
+  if (v.length < 2){ $('results').innerHTML=''; return; }
+  tmr = setTimeout(async () => {
+    try{
+      const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&language=en`)).json();
+      $('results').innerHTML = (j.results||[]).map((r,i)=>`<li><button data-i="${i}">${esc(r.name)}${r.admin1?', '+esc(r.admin1):''}, ${esc(r.country||'')}</button></li>`).join('') || '<li class="note">No matches.</li>';
+      $('results').onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const r = j.results[b.dataset.i];
+        $('sheet').classList.remove('open'); $('q').value=''; $('results').innerHTML='';
+        start({lat:r.latitude, lon:r.longitude, name:r.name}); };
+    }catch(e){ $('results').innerHTML='<li class="note">Search failed. Check your connection.</li>'; }
+  }, 300);
+};
+$('week').onclick = e => { const b = e.target.closest('.wk'); if(!b) return; dayIdx = +b.dataset.i; render(); markWeek(false); };
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('sheet').classList.remove('open'); if ($('morePage').classList.contains('open')) closeMore(); else if ($('spotsPage').classList.contains('open')) closeOur(); } });
+document.addEventListener('visibilitychange', () => { if(!document.hidden && loc) start(loc); });
+
+/* ---------- boot ---------- */
+const saved = localStorage.getItem('sundown-loc');
+if (saved){ try{ const l = JSON.parse(saved); if (l.gps){ start(l); gps(); } else start(l); }catch(e){ CONFIG.home ? start({...CONFIG.home}) : gps(); } }
+else if (CONFIG.home) start({...CONFIG.home});
+else gps();
+})();
+</script>
+</body>
+</html>
